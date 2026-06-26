@@ -43,7 +43,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 4px 12px;
   background: var(--bg-elev);
   border-bottom: 1px solid var(--bg-elev-2);
   position: sticky;
@@ -53,9 +53,15 @@ body {
 
 .topbar h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.topbar .btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 
 main {
@@ -96,6 +102,42 @@ main {
 
 .video-wrap.has-video {
   aspect-ratio: auto;
+}
+
+/* User has dragged the resize handle — explicit height takes over and
+   the natural / placeholder aspect ratio is suppressed. */
+.video-wrap.user-sized {
+  aspect-ratio: auto !important;
+  max-height: none !important;
+}
+
+.resize-handle {
+  height: 14px;
+  cursor: row-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border-radius: 8px;
+  user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+
+.resize-handle::before {
+  content: "";
+  width: 44px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-elev-2);
+  transition: background 0.15s ease, width 0.15s ease;
+}
+
+.resize-handle:hover::before,
+.resize-handle:active::before {
+  background: var(--accent);
+  width: 60px;
 }
 
 #video {

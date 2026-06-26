@@ -421,6 +421,13 @@
     const url = URL.createObjectURL(file);
     if (state.currentFile) URL.revokeObjectURL(state.currentFile.url);
     state.currentFile = { name: file.name, url, file };
+    // Fresh video → discard prior measurements and markers, they belong to
+    // the previous file.
+    state.measurements = [];
+    state.startTime = null;
+    state.endTime = null;
+    renderMeasurementList();
+    updateMarkersDisplay();
     video.src = url;
     video.load();
     placeholder.classList.add('hidden');
@@ -566,28 +573,34 @@
     setTimeout(() => URL.revokeObjectURL(url), 500);
   }
 
+  // mm:ss,ms with comma as decimal separator (German locale, matches Excel DE)
+  function fmtTimeCsv(seconds) {
+    const total = Math.max(0, seconds);
+    const m = Math.floor(total / 60);
+    const s = Math.floor(total % 60);
+    const ms = Math.round((total - Math.floor(total)) * 1000);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+  }
+
   exportCsvBtn.addEventListener('click', () => {
     if (state.measurements.length === 0) return;
-    const header = ['#', 'Name', 'File', 'Start (s)', 'End (s)', 'Duration (s)', 'Start (mm:ss.ms)', 'End (mm:ss.ms)', 'Duration (mm:ss.ms)', 'Frames', 'FPS', 'Created'];
+    // Semicolon delimiter so commas inside mm:ss,ms values don't need quoting,
+    // and so German Excel auto-detects the columns.
+    const header = ['#', 'Name', 'Start (mm:ss,ms)', 'End (mm:ss,ms)', 'Duration (mm:ss,ms)', 'Frames', 'FPS'];
     const rows = state.measurements.map((m, i) => {
       const dur = m.end - m.start;
       const frames = Math.round(dur * m.fps);
       return [
         i + 1,
         csvEscape(m.name),
-        csvEscape(m.file || ''),
-        m.start.toFixed(6),
-        m.end.toFixed(6),
-        dur.toFixed(6),
-        fmtTime(m.start),
-        fmtTime(m.end),
-        fmtDelta(dur),
+        fmtTimeCsv(m.start),
+        fmtTimeCsv(m.end),
+        fmtTimeCsv(dur),
         frames,
         m.fps,
-        m.createdAt,
-      ].join(',');
+      ].join(';');
     });
-    const csv = '﻿' + [header.join(','), ...rows].join('\r\n');
+    const csv = '﻿' + [header.join(';'), ...rows].join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const baseName = state.currentFile ? state.currentFile.name.replace(/\.[^.]+$/, '') : 'measurements';
     downloadBlob(blob, `${baseName}-measurements.csv`);
@@ -596,7 +609,7 @@
 
   function csvEscape(s) {
     const str = String(s ?? '');
-    if (/[",\r\n]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+    if (/[";\r\n]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
     return str;
   }
 
@@ -839,6 +852,55 @@
   video.addEventListener('click', (e) => {
     if (mouseDragged) { e.stopImmediatePropagation(); mouseDragged = false; }
   }, true);
+
+  // ── Resize handle: drag to adjust video area height ──────────────────
+  const resizeHandle = document.getElementById('resizeHandle');
+  const VIDEO_HEIGHT_KEY = 'videoapp:videoHeight';
+  let resizeState = null;
+
+  function applyVideoHeight(px) {
+    const clamped = Math.max(140, Math.min(window.innerHeight * 0.92, px));
+    videoWrap.classList.add('user-sized');
+    videoWrap.style.height = `${clamped}px`;
+    return clamped;
+  }
+
+  // Restore saved height (per device/browser).
+  const savedHeight = parseFloat(localStorage.getItem(VIDEO_HEIGHT_KEY));
+  if (savedHeight > 0) applyVideoHeight(savedHeight);
+
+  resizeHandle.addEventListener('pointerdown', (e) => {
+    resizeState = {
+      startY: e.clientY,
+      startHeight: videoWrap.getBoundingClientRect().height,
+    };
+    try { resizeHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    document.body.style.cursor = 'row-resize';
+    e.preventDefault();
+  });
+
+  resizeHandle.addEventListener('pointermove', (e) => {
+    if (!resizeState) return;
+    const dy = e.clientY - resizeState.startY;
+    applyVideoHeight(resizeState.startHeight + dy);
+  });
+
+  function endResize() {
+    if (!resizeState) return;
+    resizeState = null;
+    document.body.style.cursor = '';
+    const h = videoWrap.getBoundingClientRect().height;
+    if (h > 0) localStorage.setItem(VIDEO_HEIGHT_KEY, String(h));
+  }
+  resizeHandle.addEventListener('pointerup', endResize);
+  resizeHandle.addEventListener('pointercancel', endResize);
+
+  // Double-click the handle to reset to natural (aspect-ratio) height.
+  resizeHandle.addEventListener('dblclick', () => {
+    videoWrap.classList.remove('user-sized');
+    videoWrap.style.height = '';
+    localStorage.removeItem(VIDEO_HEIGHT_KEY);
+  });
 
   // Double-tap on video toggles play (works for taps without drag because we don't preventDefault on simple taps)
   let lastTap = 0;
