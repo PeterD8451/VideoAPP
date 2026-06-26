@@ -33,6 +33,7 @@
   const measurementList = document.getElementById('measurementList');
 
   const snapshotCanvas = document.getElementById('snapshotCanvas');
+  const videoWrap = document.getElementById('videoWrap');
 
   const zoomControls = document.getElementById('zoomControls');
   const zoomLevel = document.getElementById('zoomLevel');
@@ -429,6 +430,10 @@
 
   video.addEventListener('loadedmetadata', () => {
     seekBar.disabled = false;
+    if (video.videoWidth && video.videoHeight) {
+      videoWrap.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+      videoWrap.classList.add('has-video');
+    }
     updateTimeDisplay();
     updateMarkersDisplay();
   });
@@ -682,6 +687,7 @@
     zoomOutBtn.disabled = zoom.scale <= ZOOM_MIN + 0.001;
     zoomInBtn.disabled = zoom.scale >= ZOOM_MAX - 0.001;
     zoomResetBtn.disabled = zoom.scale <= ZOOM_MIN + 0.001 && zoom.tx === 0 && zoom.ty === 0;
+    videoWrap.classList.toggle('zoomed', zoom.scale > 1.001);
   }
 
   function constrainPan() {
@@ -786,6 +792,53 @@
     const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
     setZoomAtPoint(zoom.scale * factor, e.clientX, e.clientY);
   }, { passive: false });
+
+  // Mouse pan (desktop): drag to pan when zoomed in. Uses pointer events so
+  // we keep tracking even if the pointer leaves the video element while
+  // dragging.
+  let mousePan = null;
+  let mouseDragged = false;
+
+  video.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    mouseDragged = false;
+    if (zoom.scale > 1.001) {
+      mousePan = {
+        startX: e.clientX,
+        startY: e.clientY,
+        startTx: zoom.tx,
+        startTy: zoom.ty,
+      };
+      videoWrap.classList.add('panning');
+      try { video.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    }
+  });
+
+  video.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !mousePan) return;
+    const dx = e.clientX - mousePan.startX;
+    const dy = e.clientY - mousePan.startY;
+    if (Math.hypot(dx, dy) > 4) mouseDragged = true;
+    zoom.tx = mousePan.startTx + dx;
+    zoom.ty = mousePan.startTy + dy;
+    constrainPan();
+    applyZoom();
+  });
+
+  function endMousePan() {
+    if (!mousePan) return;
+    mousePan = null;
+    videoWrap.classList.remove('panning');
+  }
+  video.addEventListener('pointerup', endMousePan);
+  video.addEventListener('pointercancel', endMousePan);
+  window.addEventListener('blur', endMousePan);
+
+  // Swallow the click that follows a real drag so play/pause doesn't fire.
+  video.addEventListener('click', (e) => {
+    if (mouseDragged) { e.stopImmediatePropagation(); mouseDragged = false; }
+  }, true);
 
   // Double-tap on video toggles play (works for taps without drag because we don't preventDefault on simple taps)
   let lastTap = 0;

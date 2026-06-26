@@ -1,4 +1,4 @@
-const CACHE_NAME = 'videoapp-v8';
+const CACHE_NAME = 'videoapp-v9';
 const ASSETS = [
   './',
   './index.html',
