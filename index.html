@@ -25,67 +25,71 @@
   </header>
 
   <main>
-    <section class="video-wrap" id="videoWrap">
-      <video id="video" playsinline preload="auto" disablePictureInPicture title="Pinch to zoom · swipe to scrub · double-tap to play/pause"></video>
-      <canvas id="snapshotCanvas" hidden></canvas>
-      <div class="zoom-controls" id="zoomControls" hidden>
-        <button id="zoomOutBtn" type="button" title="Zoom out (−)" aria-label="Zoom out">−</button>
-        <span class="zoom-level" id="zoomLevel" title="Current zoom level">1.0×</span>
-        <button id="zoomInBtn" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button>
-        <button id="zoomResetBtn" type="button" title="Reset zoom (0)" aria-label="Reset zoom">⟲</button>
-      </div>
-      <div class="video-placeholder" id="placeholder">
-        <p>Tap <strong>Load&nbsp;video</strong> to begin.</p>
-        <p class="hint">Frame-by-frame analysis, time markers and export — fully offline in the browser.</p>
-      </div>
-    </section>
+    <div class="media-column">
+      <section class="video-wrap" id="videoWrap">
+        <video id="video" playsinline preload="auto" disablePictureInPicture title="Pinch / drag to zoom · swipe to scrub · double-tap to play/pause"></video>
+        <canvas id="snapshotCanvas" hidden></canvas>
+        <div class="zoom-controls" id="zoomControls" hidden>
+          <button id="zoomOutBtn" type="button" title="Zoom out (−)" aria-label="Zoom out">−</button>
+          <span class="zoom-level" id="zoomLevel" title="Current zoom level">1.0×</span>
+          <button id="zoomInBtn" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button>
+          <button id="zoomResetBtn" type="button" title="Reset zoom (0)" aria-label="Reset zoom">⟲</button>
+        </div>
+        <div class="video-placeholder" id="placeholder">
+          <p>Tap <strong>Load&nbsp;video</strong> to begin.</p>
+          <p class="hint">Frame-by-frame analysis, time markers and export — fully offline in the browser.</p>
+        </div>
+      </section>
 
-    <section class="info-bar">
-      <div class="info-cell" title="Current playback time (mm:ss.ms)">
-        <span class="label">Time</span>
-        <span class="value" id="currentTime">00:00.000</span>
-      </div>
-      <div class="info-cell" title="Current frame index">
-        <span class="label">Frame</span>
-        <span class="value" id="currentFrame">0</span>
-      </div>
-      <div class="info-cell" title="Frame rate detected from the video">
-        <span class="label">FPS</span>
-        <span class="value" id="fpsDisplay">30</span>
-      </div>
-    </section>
-
-    <section class="controls">
       <div class="seek-row">
         <input type="range" id="seekBar" min="0" max="1000" value="0" step="1" title="Drag to seek through the video" />
       </div>
+    </div>
 
-      <div class="btn-row primary-row">
-        <button id="stepBackBtn" class="btn btn-ctrl btn-frame-step" title="Step one frame back (←)" aria-label="Frame back">−1F</button>
-        <button id="playBtn" class="btn btn-ctrl btn-play" title="Play / Pause (Space)" aria-label="Play / Pause">&#x25B6;&#xFE0E;</button>
-        <button id="stepFwdBtn" class="btn btn-ctrl btn-frame-step" title="Step one frame forward (→)" aria-label="Frame forward">+1F</button>
-      </div>
+    <div class="side-column">
+      <section class="controls">
+        <div class="btn-row primary-row">
+          <button id="stepBackBtn" class="btn btn-ctrl btn-frame-step" title="Step one frame back (←)" aria-label="Frame back">−1F</button>
+          <button id="playBtn" class="btn btn-ctrl btn-play" title="Play / Pause (Space)" aria-label="Play / Pause">&#x25B6;&#xFE0E;</button>
+          <button id="stepFwdBtn" class="btn btn-ctrl btn-frame-step" title="Step one frame forward (→)" aria-label="Frame forward">+1F</button>
+        </div>
 
-      <div class="btn-row secondary-row">
-        <button id="jumpBack10Btn" class="btn btn-small" title="Skip 10 frames back (↓)">−10F</button>
-        <label class="speed-select-wrap" title="Playback speed">
-          <span class="speed-label">Speed</span>
-          <select id="speedSelect" class="speed-select" title="Playback speed">
-            <option value="0.25">0.25×</option>
-            <option value="0.5">0.5×</option>
-            <option value="1" selected>1.0×</option>
-            <option value="1.5">1.5×</option>
-            <option value="2">2.0×</option>
-          </select>
-        </label>
-        <button id="jumpFwd10Btn" class="btn btn-small" title="Skip 10 frames forward (↑)">+10F</button>
-      </div>
+        <div class="btn-row secondary-row">
+          <button id="jumpBack10Btn" class="btn btn-small" title="Skip 10 frames back (↓)">−10F</button>
+          <label class="speed-select-wrap" title="Playback speed">
+            <span class="speed-label">Speed</span>
+            <select id="speedSelect" class="speed-select" title="Playback speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2.0×</option>
+            </select>
+          </label>
+          <button id="jumpFwd10Btn" class="btn btn-small" title="Skip 10 frames forward (↑)">+10F</button>
+        </div>
 
-      <div class="btn-row marker-row">
-        <button id="setStartBtn" class="btn btn-marker btn-start" title="Set start marker at current time (S)">Start</button>
-        <button id="setEndBtn" class="btn btn-marker btn-end" title="Set end marker at current time (E)">End</button>
-        <button id="saveLapBtn" class="btn btn-marker btn-lap" title="Save measurement (L)" disabled>＋ Save</button>
-      </div>
+        <div class="btn-row marker-row">
+          <button id="setStartBtn" class="btn btn-marker btn-start" title="Set start marker at current time (S)">Start</button>
+          <button id="setEndBtn" class="btn btn-marker btn-end" title="Set end marker at current time (E)">End</button>
+          <button id="saveLapBtn" class="btn btn-marker btn-lap" title="Save measurement (L)" disabled>＋ Save</button>
+        </div>
+      </section>
+
+      <section class="info-bar">
+        <div class="info-cell" title="Current playback time (mm:ss.ms)">
+          <span class="label">Time</span>
+          <span class="value" id="currentTime">00:00.000</span>
+        </div>
+        <div class="info-cell" title="Current frame index">
+          <span class="label">Frame</span>
+          <span class="value" id="currentFrame">0</span>
+        </div>
+        <div class="info-cell" title="Frame rate detected from the video">
+          <span class="label">FPS</span>
+          <span class="value" id="fpsDisplay">30</span>
+        </div>
+      </section>
 
       <div class="markers-display">
         <div class="marker-cell" title="Start time of the current measurement">
@@ -103,21 +107,21 @@
           <span class="value" id="deltaValue">–</span>
         </div>
       </div>
-    </section>
 
-    <section class="measurements">
-      <div class="section-head">
-        <h2>Measurements</h2>
-        <div class="section-actions">
-          <button id="exportCsvBtn" class="btn btn-small" disabled title="Export all measurements as CSV">CSV</button>
-          <button id="screenshotBtn" class="btn btn-small" title="Save the current frame as a PNG image">Screenshot</button>
-          <button id="clearAllBtn" class="btn btn-small btn-danger" disabled title="Delete all saved measurements">Clear all</button>
+      <section class="measurements">
+        <div class="section-head">
+          <h2>Measurements</h2>
+          <div class="section-actions">
+            <button id="exportCsvBtn" class="btn btn-small" disabled title="Export all measurements as CSV">CSV</button>
+            <button id="screenshotBtn" class="btn btn-small" title="Save the current frame as a PNG image">Screenshot</button>
+            <button id="clearAllBtn" class="btn btn-small btn-danger" disabled title="Delete all saved measurements">Clear all</button>
+          </div>
         </div>
-      </div>
-      <ol class="measurement-list" id="measurementList">
-        <li class="empty">No measurements saved yet.</li>
-      </ol>
-    </section>
+        <ol class="measurement-list" id="measurementList">
+          <li class="empty">No measurements saved yet.</li>
+        </ol>
+      </section>
+    </div>
   </main>
 
   <script src="app.js"></script>
