@@ -573,29 +573,26 @@
     setTimeout(() => URL.revokeObjectURL(url), 500);
   }
 
-  // mm:ss,ms with comma as decimal separator (German locale, matches Excel DE)
-  function fmtTimeCsv(seconds) {
-    const total = Math.max(0, seconds);
-    const m = Math.floor(total / 60);
-    const s = Math.floor(total % 60);
-    const ms = Math.round((total - Math.floor(total)) * 1000);
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+  // Seconds with comma as decimal separator and 3-digit ms precision.
+  // Plain numeric so Excel does not interpret it as a time value.
+  function fmtSecondsCsv(seconds) {
+    return Math.max(0, seconds).toFixed(3).replace('.', ',');
   }
 
   exportCsvBtn.addEventListener('click', () => {
     if (state.measurements.length === 0) return;
-    // Semicolon delimiter so commas inside mm:ss,ms values don't need quoting,
-    // and so German Excel auto-detects the columns.
-    const header = ['#', 'Name', 'Start (mm:ss,ms)', 'End (mm:ss,ms)', 'Duration (mm:ss,ms)', 'Frames', 'FPS'];
+    // Semicolon delimiter + comma decimal so German Excel auto-detects
+    // both the columns and the numeric format.
+    const header = ['#', 'Name', 'Start (s)', 'End (s)', 'Duration (s)', 'Frames', 'FPS'];
     const rows = state.measurements.map((m, i) => {
       const dur = m.end - m.start;
       const frames = Math.round(dur * m.fps);
       return [
         i + 1,
         csvEscape(m.name),
-        fmtTimeCsv(m.start),
-        fmtTimeCsv(m.end),
-        fmtTimeCsv(dur),
+        fmtSecondsCsv(m.start),
+        fmtSecondsCsv(m.end),
+        fmtSecondsCsv(dur),
         frames,
         m.fps,
       ].join(';');
